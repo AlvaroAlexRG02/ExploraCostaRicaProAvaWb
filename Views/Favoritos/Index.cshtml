@@ -20,6 +20,7 @@
 }
 
 <link rel="stylesheet" href="~/css/favoritos.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/mapa-favoritos.css" asp-append-version="true" />
 
 @Html.AntiForgeryToken()
 
@@ -42,6 +43,10 @@
             <a class="fav-tab @(tipo == "contenido" ? "active" : "")"
                asp-action="Index" asp-route-tipo="contenido" asp-route-orden="@orden">
                 📄 Contenido
+            </a>
+            <a class="mapfav-btn"
+               asp-controller="MapaFavoritos" asp-action="Index">
+                Sorpréndeme X2
             </a>
         </div>
     </section>

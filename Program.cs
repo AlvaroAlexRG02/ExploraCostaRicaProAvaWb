@@ -50,6 +50,9 @@ builder.Services.AddScoped<IFavoritosService, FavoritosService>();
 
 builder.Services.AddScoped<IAuthService, AuthService>();
 
+// Elemento sorpresa: mapa con los destinos de los favoritos.
+builder.Services.AddScoped<IMapaFavoritosService, MapaFavoritosService>();
+
 // Servicios del Dashboard (formato JSON común v1.0)
 // Dashboard: consulta, importa y exporta Sources / SourceItems.
 builder.Services.AddScoped<IDashboardService, DashboardService>();

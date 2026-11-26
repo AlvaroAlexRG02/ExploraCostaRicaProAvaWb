@@ -1,0 +1,180 @@
+.mapfav-page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 28px 16px 48px;
+}
+
+.mapfav-hero {
+    text-align: center;
+    margin-bottom: 22px;
+}
+
+.mapfav-hero h1 {
+    margin: 0 0 6px;
+    color: #123c2e;
+    font-size: 2rem;
+    font-weight: 800;
+}
+
+.mapfav-hero p {
+    margin: 0;
+    color: #6d7974;
+}
+
+.mapfav-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    color: #24372f;
+    font-weight: 600;
+}
+
+.mapfav-bar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.mapfav-btn {
+    display: inline-block;
+    padding: 9px 20px;
+    background: #08795b;
+    color: #fff;
+    border: 1px solid #08795b;
+    border-radius: 999px;
+    font-size: .92rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease;
+}
+
+.mapfav-btn:hover {
+    background: #056047;
+    border-color: #056047;
+    color: #fff;
+}
+
+.mapfav-btn-light {
+    background: #fff;
+    color: #08795b;
+}
+
+.mapfav-btn-light:hover {
+    background: #08795b;
+    color: #fff;
+}
+
+.mapfav-map {
+    width: 100%;
+    height: 560px;
+    border: 1px solid rgba(15, 85, 60, .12);
+    border-radius: 22px;
+    box-shadow: 0 10px 34px rgba(14, 57, 43, .10);
+    overflow: hidden;
+    z-index: 0;
+}
+
+.mapfav-note {
+    margin: 12px 4px 0;
+    color: #6d7974;
+    font-size: .88rem;
+}
+
+.mapfav-empty {
+    max-width: 480px;
+    margin: 40px auto;
+    padding: 36px 28px;
+    text-align: center;
+    background: #fff;
+    border: 1px solid rgba(15, 85, 60, .08);
+    border-radius: 24px;
+    box-shadow: 0 10px 34px rgba(14, 57, 43, .08);
+}
+
+.mapfav-empty-icon {
+    font-size: 3rem;
+}
+
+.mapfav-empty h2 {
+    margin: 8px 0;
+    color: #123c2e;
+    font-size: 1.4rem;
+    font-weight: 800;
+}
+
+.mapfav-empty p {
+    color: #6d7974;
+}
+
+/* Marcador con el número de favoritos */
+.mapfav-pin {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    background: #08795b;
+    color: #fff;
+    border: 3px solid #fff;
+    border-radius: 50% 50% 50% 0;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, .35);
+    transform: rotate(-45deg);
+    transition: background .2s ease;
+}
+
+.mapfav-pin span {
+    transform: rotate(45deg);
+    font-size: .9rem;
+    font-weight: 800;
+}
+
+.mapfav-pin.is-active {
+    background: #e0612c;
+}
+
+/* Contenido de los globos */
+.mapfav-popup h3 {
+    margin: 0 0 2px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #123c2e;
+}
+
+.mapfav-popup .mapfav-prov {
+    margin: 0 0 8px;
+    color: #6d7974;
+    font-size: .82rem;
+}
+
+.mapfav-popup img {
+    width: 100%;
+    max-height: 110px;
+    margin-bottom: 8px;
+    border-radius: 10px;
+    object-fit: cover;
+}
+
+.mapfav-popup ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: .85rem;
+}
+
+.mapfav-popup li {
+    margin-bottom: 3px;
+}
+
+.mapfav-popup .mapfav-tipo {
+    color: #6d7974;
+    font-size: .75rem;
+}
+
+@media (max-width: 640px) {
+    .mapfav-map {
+        height: 440px;
+    }
+}

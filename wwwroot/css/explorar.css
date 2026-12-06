@@ -5,18 +5,7 @@
    blanco, menta y azul para acentos.
    ============================================================ */
 
-:root {
-    --ecr-verde: #0f7a55;
-    --ecr-verde-osc: #0b3d2e;
-    --ecr-verde-claro: #e8f5ee;
-    --ecr-menta: #d1fae5;
-    --ecr-azul: #0ea5e9;
-    --ecr-gris: #6b7280;
-    --ecr-texto: #1f2937;
-    --ecr-radio: 18px;
-    --ecr-sombra: 0 8px 25px rgba(19, 69, 51, .10);
-    --ecr-sombra-hover: 0 18px 40px rgba(19, 69, 51, .18);
-}
+/* Los colores (--ecr-*) ahora están en site.css, que es común a todo el proyecto. */
 
 
 /* =====================================================================

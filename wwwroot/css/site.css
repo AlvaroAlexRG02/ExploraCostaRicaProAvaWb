@@ -1,22 +1,478 @@
+/* ====================================================================
+   EXPLORA COSTA RICA - DISEÑO COMÚN (site.css)
+   --------------------------------------------------------------------
+   Este archivo se carga en TODAS las pantallas (desde _Layout).
+   Define una sola identidad visual para todo el proyecto:
+
+     1. Paleta y medidas (variables --ecr-*)
+     2. Base: tipografía, fondo, enlaces y foco
+     3. Botones y formularios con los colores del proyecto
+     4. Badges por tipo de contenido (Foto, Video, Noticia...)
+     5. Encabezado común ("hero") con foto para cada pantalla
+     6. Estados vacíos, avisos y tarjetas
+     7. Páginas de error
+     8. Responsive
+
+   Cada pantalla mantiene su propio CSS (explorar.css,
+   destinations.css, favoritos.css...), pero los encabezados,
+   botones y colores salen de aquí para que todo combine.
+   ==================================================================== */
+
+
+/* ====================================================================
+   1. PALETA Y MEDIDAS
+   ==================================================================== */
+:root {
+    /* Verdes del proyecto */
+    --ecr-verde-osc: #0b3d2e;
+    --ecr-verde: #0f7a55;
+    --ecr-verde-hover: #0a5c40;
+    --ecr-verde-claro: #e8f5ee;
+    --ecr-menta: #d1fae5;
+
+    /* Acento azul (enlaces secundarios, clima, papers) */
+    --ecr-azul: #0ea5e9;
+    --ecr-azul-osc: #0369a1;
+
+    /* Textos y fondos */
+    --ecr-texto: #1f2937;
+    --ecr-gris: #6b7280;
+    --ecr-borde: #e3ebe7;
+    --ecr-fondo: #f7faf8;
+
+    /* Formas */
+    --ecr-radio: 18px;
+    --ecr-radio-grande: 24px;
+    --ecr-sombra: 0 8px 25px rgba(19, 69, 51, .10);
+    --ecr-sombra-hover: 0 18px 40px rgba(19, 69, 51, .18);
+
+    /* Capa verde que va encima de las fotos de los encabezados */
+    --ecr-capa-foto: linear-gradient(180deg, rgba(4, 44, 31, .55) 0%, rgba(4, 44, 31, .80) 100%);
+
+    --ecr-fuente: "Nunito Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+
+/* ====================================================================
+   2. BASE
+   ==================================================================== */
 html {
-  font-size: 14px;
+    font-size: 15px;
+    position: relative;
+    min-height: 100%;
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+    html {
+        font-size: 16px;
+    }
 }
 
 body {
-  margin-bottom: 60px;
+    font-family: var(--ecr-fuente);
+    color: var(--ecr-texto);
+    background: var(--ecr-fondo);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-weight: 800;
+    letter-spacing: -.01em;
+}
+
+a {
+    color: var(--ecr-verde);
+}
+
+    a:hover {
+        color: var(--ecr-verde-hover);
+    }
+
+/* Foco visible para navegar con teclado (accesibilidad) */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+.btn:focus-visible {
+    outline: 3px solid rgba(15, 122, 85, .45);
+    outline-offset: 2px;
+}
+
+/* Imágenes nunca más anchas que su contenedor */
+img {
+    max-width: 100%;
+}
+
+/* Enlace "Saltar al contenido" (solo aparece con teclado) */
+.saltar-contenido {
+    position: absolute;
+    left: -9999px;
+    top: 8px;
+    z-index: 2000;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--ecr-verde-osc);
+    color: #fff;
+    font-weight: 700;
+}
+
+    .saltar-contenido:focus {
+        left: 12px;
+        color: #fff;
+    }
+
+
+/* ====================================================================
+   3. BOTONES Y FORMULARIOS (Bootstrap con los colores del proyecto)
+   ==================================================================== */
+.btn {
+    border-radius: 999px;
+    font-weight: 700;
+}
+
+.btn-success,
+.btn-primary {
+    background: var(--ecr-verde);
+    border-color: var(--ecr-verde);
+    color: #fff;
+}
+
+    .btn-success:hover,
+    .btn-primary:hover,
+    .btn-success:focus,
+    .btn-primary:focus {
+        background: var(--ecr-verde-hover);
+        border-color: var(--ecr-verde-hover);
+        color: #fff;
+    }
+
+.btn-outline-success,
+.btn-outline-primary {
+    color: var(--ecr-verde);
+    border-color: var(--ecr-verde);
+}
+
+    .btn-outline-success:hover,
+    .btn-outline-primary:hover {
+        background: var(--ecr-verde);
+        border-color: var(--ecr-verde);
+        color: #fff;
+    }
+
+.form-control,
+.form-select {
+    border-radius: 12px;
+    border-color: #d5e2dc;
+}
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--ecr-verde);
+        box-shadow: 0 0 0 .2rem rgba(15, 122, 85, .15);
+    }
+
+.alert {
+    border-radius: 14px;
+}
+
+/* Botones propios reutilizables en cualquier pantalla */
+.ecr-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 22px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ecr-verde);
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background .2s ease, transform .2s ease;
+}
+
+    .ecr-btn:hover {
+        background: var(--ecr-verde-hover);
+        color: #fff;
+        transform: translateY(-1px);
+    }
+
+.ecr-btn-claro {
+    background: #fff;
+    color: var(--ecr-verde-osc);
+    border: 1px solid var(--ecr-borde);
+}
+
+    .ecr-btn-claro:hover {
+        background: var(--ecr-verde-claro);
+        color: var(--ecr-verde-osc);
+    }
+
+
+/* ====================================================================
+   4. BADGES POR TIPO DE CONTENIDO
+   --------------------------------------------------------------------
+   Uso: <span class="tipo-badge tipo-video">▶ Video</span>
+   Los mismos colores en Inicio, Explorar y Favoritos.
+   ==================================================================== */
+.tipo-foto { background: #0f7a55 !important; color: #fff !important; }
+.tipo-video { background: #dc2626 !important; color: #fff !important; }
+.tipo-noticia { background: #2563eb !important; color: #fff !important; }
+.tipo-libro { background: #b45309 !important; color: #fff !important; }
+.tipo-paper { background: #6d28d9 !important; color: #fff !important; }
+.tipo-cultura { background: #be185d !important; color: #fff !important; }
+.tipo-biodiversidad { background: #15803d !important; color: #fff !important; }
+.tipo-clima { background: #0284c7 !important; color: #fff !important; }
+.tipo-lugar { background: #0b3d2e !important; color: #fff !important; }
+
+
+/* ====================================================================
+   5. ENCABEZADO COMÚN CON FOTO ("HERO")
+   --------------------------------------------------------------------
+   Todas las pantallas tenían su propio encabezado verde con
+   tamaños distintos. Aquí se igualan: misma foto con capa verde,
+   mismo radio, mismos tamaños de letra y mismo espacio.
+
+   Se usa ".main-content" delante para que estas reglas ganen a
+   las de cada archivo CSS de pantalla sin tener que borrarlas.
+   ==================================================================== */
+.ecr-hero,
+.main-content .dest-hero,
+.main-content .fav-hero,
+.main-content .descargas-hero,
+.main-content .db-hero,
+.main-content .mapfav-hero {
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+    text-align: center;
+    border-radius: var(--ecr-radio-grande);
+    padding: 52px 24px 34px;
+    margin: 20px 0 28px;
+    background: var(--ecr-capa-foto), url('/images/home/guanacasteunsplash.jpg') center 55% / cover no-repeat;
+    box-shadow: 0 14px 40px rgba(11, 61, 46, .22);
+}
+
+    /* Foto distinta según la pantalla */
+    .main-content .fav-hero {
+        background: var(--ecr-capa-foto), url('/images/home/monteverdeunsplash.jpg') center 35% / cover no-repeat;
+    }
+
+    .main-content .descargas-hero,
+    .main-content .mapfav-hero {
+        background: var(--ecr-capa-foto), url('/images/home/arenalunsplash.jpg') center 45% / cover no-repeat;
+    }
+
+    /* Hoja decorativa discreta en la esquina */
+    .ecr-hero::after,
+    .main-content .dest-hero::after,
+    .main-content .fav-hero::after,
+    .main-content .descargas-hero::after,
+    .main-content .db-hero::after,
+    .main-content .mapfav-hero::after {
+        content: "🌿";
+        position: absolute;
+        right: 22px;
+        bottom: 10px;
+        font-size: 3.4rem;
+        opacity: .16;
+        transform: rotate(-18deg);
+        pointer-events: none;
+    }
+
+    .ecr-hero h1,
+    .main-content .dest-hero h1,
+    .main-content .fav-hero h1,
+    .main-content .descargas-hero h1,
+    .main-content .db-hero h1,
+    .main-content .mapfav-hero h1 {
+        margin: 0 0 10px;
+        color: #fff;
+        font-size: clamp(2rem, 4.2vw, 2.8rem);
+        font-weight: 800;
+        line-height: 1.1;
+        text-shadow: 0 4px 18px rgba(0, 0, 0, .35);
+    }
+
+    .ecr-hero p,
+    .main-content .dest-hero p,
+    .main-content .fav-hero p,
+    .main-content .descargas-hero p,
+    .main-content .db-hero p,
+    .main-content .mapfav-hero p {
+        max-width: 720px;
+        margin: 0 auto 6px;
+        color: rgba(255, 255, 255, .95);
+        font-size: 1.05rem;
+        opacity: 1;
+    }
+
+        .main-content .dest-hero p:last-of-type,
+        .main-content .fav-hero p:last-of-type,
+        .main-content .db-hero p:last-of-type {
+            margin-bottom: 24px;
+        }
+
+/* Etiqueta pequeña encima del título (opcional) */
+.ecr-eyebrow {
+    display: inline-block;
+    margin-bottom: 12px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .16);
+    border: 1px solid rgba(255, 255, 255, .28);
+    color: #fff;
+    font-size: .82rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+    backdrop-filter: blur(4px);
+}
+
+/* Botones dentro de los encabezados (Destinos, Favoritos) */
+.main-content .dest-search button {
+    background: var(--ecr-verde);
+}
+
+    .main-content .dest-search button:hover {
+        background: var(--ecr-verde-hover);
+    }
+
+.main-content .fav-tab.active,
+.main-content .dest-pill.active {
+    background: var(--ecr-verde);
+    border-color: var(--ecr-verde);
+    color: #fff;
+}
+
+
+/* ====================================================================
+   6. ESTADOS VACÍOS, TÍTULOS DE SECCIÓN Y TARJETAS
+   ==================================================================== */
+.ecr-vacio {
+    max-width: 520px;
+    margin: 30px auto;
+    padding: 40px 26px;
+    text-align: center;
+    background: #fff;
+    border: 1px dashed #cfe3d9;
+    border-radius: var(--ecr-radio);
+}
+
+.ecr-vacio-icono {
+    font-size: 3rem;
+    line-height: 1;
+    margin-bottom: 12px;
+}
+
+.ecr-vacio h2,
+.ecr-vacio h3 {
+    font-size: 1.3rem;
+    color: var(--ecr-verde-osc);
+}
+
+.ecr-vacio p {
+    color: var(--ecr-gris);
+}
+
+.ecr-tarjeta {
+    background: #fff;
+    border: 1px solid var(--ecr-borde);
+    border-radius: var(--ecr-radio);
+    box-shadow: var(--ecr-sombra);
+}
+
+/* Títulos de sección iguales en todas las pantallas */
+.main-content .dest-section h2,
+.main-content .titulo-seccion,
+.main-content .fav-header h2 {
+    color: var(--ecr-verde-osc);
+    font-weight: 800;
+}
+
+
+/* ====================================================================
+   7. PÁGINAS DE ERROR (Views/Home/Estado y Views/Shared/Error)
+   ==================================================================== */
+.ecr-error {
+    max-width: 620px;
+    margin: 50px auto 20px;
+    padding: 46px 30px;
+    text-align: center;
+    background: #fff;
+    border: 1px solid var(--ecr-borde);
+    border-radius: var(--ecr-radio-grande);
+    box-shadow: var(--ecr-sombra);
+}
+
+.ecr-error-codigo {
+    display: inline-block;
+    margin-bottom: 10px;
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: var(--ecr-verde-claro);
+    color: var(--ecr-verde);
+    font-weight: 800;
+    letter-spacing: .08em;
+}
+
+.ecr-error-icono {
+    font-size: 3.6rem;
+    line-height: 1;
+    margin-bottom: 10px;
+}
+
+.ecr-error h1 {
+    color: var(--ecr-verde-osc);
+    font-size: 1.9rem;
+}
+
+.ecr-error p {
+    color: var(--ecr-gris);
+    margin-bottom: 24px;
+}
+
+.ecr-error-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+}
+
+.ecr-error code {
+    font-size: .8rem;
+    color: var(--ecr-gris);
+}
+
+
+/* ====================================================================
+   8. RESPONSIVE
+   ==================================================================== */
+@media (max-width: 576px) {
+    .ecr-hero,
+    .main-content .dest-hero,
+    .main-content .fav-hero,
+    .main-content .descargas-hero,
+    .main-content .db-hero,
+    .main-content .mapfav-hero {
+        padding: 38px 16px 26px;
+        border-radius: var(--ecr-radio);
+        margin-top: 12px;
+    }
+
+        .ecr-hero::after,
+        .main-content .dest-hero::after,
+        .main-content .fav-hero::after,
+        .main-content .descargas-hero::after,
+        .main-content .db-hero::after,
+        .main-content .mapfav-hero::after {
+            display: none;
+        }
+
+    /* Pestañas de Favoritos: que no se salgan de la pantalla */
+    .main-content .fav-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        border-radius: 18px;
+    }
 }

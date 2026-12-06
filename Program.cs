@@ -31,6 +31,10 @@ builder.Services.AddDbContext<ExploraCostaRicaDbContext>(options =>
 // SERVICIOS DE LA APLICACIÓN
 // ============================================================
 
+// Servicio de la página de Inicio
+// HomeController ya no usa el DbContext directo: pasa por aquí.
+builder.Services.AddScoped<IHomeService, HomeService>();
+
 // Servicio de Explorar y Búsqueda
 builder.Services.AddScoped<IExplorarService, ExplorarService>();
 
@@ -251,6 +255,15 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
+
+
+// ============================================================
+// PÁGINAS DE ERROR AMIGABLES (404, 403...)
+// ============================================================
+// Si alguien entra a una dirección que no existe, en vez de la
+// página en blanco del navegador se muestra Views/Home/Estado.
+
+app.UseStatusCodePagesWithReExecute("/Home/Estado/{0}");
 
 
 // ============================================================

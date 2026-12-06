@@ -1,4 +1,4 @@
-@model IEnumerable<ExploraCostaRica.Models.Entities.VwUserFavorite>
+﻿@model IEnumerable<ExploraCostaRica.Models.Entities.VwUserFavorite>
 
 @{
     ViewData["Title"] = "Mis favoritos";
@@ -84,7 +84,7 @@
                     <div class="fav-image-wrap">
                         @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
                         {
-                            <img class="fav-image" src="@item.ImageUrl" alt="@item.Title" />
+                            <img class="fav-image" src="@item.ImageUrl" alt="@item.Title" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" />
                         }
                         else
                         {
@@ -103,7 +103,7 @@
                             ♥
                         </button>
 
-                        <span class="fav-badge">@item.ContentType</span>
+                        <span class="fav-badge tipo-@((item.ContentType ?? "otro").Trim().ToLowerInvariant().Replace(" ", "-"))">@IconFor(item.ContentType) @item.ContentType</span>
                     </div>
 
                     <div class="fav-body">

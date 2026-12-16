@@ -15,7 +15,7 @@ builder.Services.AddSwaggerGen();
 
 
 // ============================================================
-// CONEXIÓN A SQL SERVER
+// CONEXIï¿½N A SQL SERVER
 // ============================================================
 
 builder.Services.AddDbContext<ExploraCostaRicaDbContext>(options =>
@@ -28,19 +28,19 @@ builder.Services.AddDbContext<ExploraCostaRicaDbContext>(options =>
 
 
 // ============================================================
-// SERVICIOS DE LA APLICACIÓN
+// SERVICIOS DE LA APLICACIï¿½N
 // ============================================================
 
-// Servicio de Explorar y Búsqueda
+// Servicio de Explorar y Bï¿½squeda
 builder.Services.AddScoped<IExplorarService, ExplorarService>();
 
 // Servicio de Descargas
-// Consultas, generación de JSON, registro de descargas
-// y administración del historial.
+// Consultas, generaciï¿½n de JSON, registro de descargas
+// y administraciï¿½n del historial.
 builder.Services.AddScoped<IDescargasService, DescargasService>();
 
-// Servicio de Destinos y Sorpréndeme
-// Lista de destinos, detalle y selección aleatoria real.
+// Servicio de Destinos y Sorprï¿½ndeme
+// Lista de destinos, detalle y selecciï¿½n aleatoria real.
 builder.Services.AddScoped<IDestinationService, DestinationService>();
 
 // Servicio de Favoritos
@@ -50,16 +50,16 @@ builder.Services.AddScoped<IFavoritosService, FavoritosService>();
 
 builder.Services.AddScoped<IAuthService, AuthService>();
 
-// Servicios del Dashboard (formato JSON común v1.0)
+// Servicios del Dashboard (formato JSON comï¿½n v1.0)
 // Dashboard: consulta, importa y exporta Sources / SourceItems.
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 
-// Sincronizar: convierte GNews, Unsplash e iNaturalist al formato común.
+// Sincronizar: convierte GNews, Unsplash e iNaturalist al formato comï¿½n.
 builder.Services.AddScoped<IDashboardSyncService, DashboardSyncService>();
 
 
 // ============================================================
-// AUTENTICACIÓN POR COOKIE (tabla Users)
+// AUTENTICACIï¿½N POR COOKIE (tabla Users)
 // ============================================================
 
 builder.Services
@@ -114,7 +114,7 @@ builder.Services.AddHttpClient<INoticiasApiService, NoticiasApiService>(
 
 
 // ============================================================
-// API EXTERNA: UNSPLASH (FOTOGRAFÍAS)
+// API EXTERNA: UNSPLASH (FOTOGRAFï¿½AS)
 // ============================================================
 
 builder.Services.AddHttpClient<IFotografiasApiService, FotografiasApiService>(
@@ -164,7 +164,7 @@ builder.Services.AddHttpClient<IWikimediaApiService, WikimediaApiService>(
 // ============================================================
 
 // La API Key se lee de User Secrets ("YouTube:ApiKey").
-// Usa la caché en memoria (AddMemoryCache) para no gastar cuota.
+// Usa la cachï¿½ en memoria (AddMemoryCache) para no gastar cuota.
 builder.Services.AddHttpClient<IYouTubeApiService, YouTubeApiService>(
     client =>
     {
@@ -174,7 +174,7 @@ builder.Services.AddHttpClient<IYouTubeApiService, YouTubeApiService>(
 
 
 // ============================================================
-// API EXTERNA: GBIF (BIODIVERSIDAD CIENTÍFICA) - API 10
+// API EXTERNA: GBIF (BIODIVERSIDAD CIENTï¿½FICA) - API 10
 // ============================================================
 
 // No requiere API Key.
@@ -195,7 +195,7 @@ builder.Services.AddHttpClient<IGbifApiService, GbifApiService>(
 // ============================================================
 
 // No requiere API Key. Open Library pide un User-Agent que
-// identifique la aplicación y uso de bajo volumen (hay caché).
+// identifique la aplicaciï¿½n y uso de bajo volumen (hay cachï¿½).
 builder.Services.AddHttpClient<IOpenLibraryApiService, OpenLibraryApiService>(
     client =>
     {
@@ -225,9 +225,26 @@ builder.Services.AddHttpClient<ICrossrefApiService, CrossrefApiService>(
     }
 );
 
-
 // ============================================================
-// CREAR LA APLICACIÓN
+// API EXTERNA: OPEN-METEO (CLIMA)
+// ============================================================
+// DestinationService la necesita para armar el detalle del destino.
+string urlOpenMeteo = builder.Configuration["OpenMeteo:BaseUrl"]
+    ?? throw new InvalidOperationException(
+        "Falta OpenMeteo:BaseUrl en appsettings.json");
+
+int timeoutOpenMeteo = builder.Configuration.GetValue("OpenMeteo:TimeoutSeconds", 15);
+
+builder.Services.AddHttpClient<IClimaApiService, ClimaApiService>(
+    client =>
+    {
+        client.BaseAddress = new Uri(urlOpenMeteo);
+        client.Timeout = TimeSpan.FromSeconds(timeoutOpenMeteo);
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("ExploraCostaRica/1.0");
+    }
+);
+// ============================================================
+// CREAR LA APLICACIï¿½N
 // ============================================================
 
 var app = builder.Build();
@@ -240,7 +257,7 @@ if (app.Environment.IsDevelopment())
 
 
 // ============================================================
-// CONFIGURACIÓN DEL PIPELINE HTTP
+// CONFIGURACIï¿½N DEL PIPELINE HTTP
 // ============================================================
 
 if (!app.Environment.IsDevelopment())
@@ -258,7 +275,7 @@ app.UseHttpsRedirection();
 
 
 // ============================================================
-// ARCHIVOS ESTÁTICOS
+// ARCHIVOS ESTï¿½TICOS
 // ============================================================
 
 app.UseStaticFiles();
@@ -272,7 +289,7 @@ app.UseRouting();
 
 
 // ============================================================
-// AUTENTICACIÓN Y AUTORIZACIÓN
+// AUTENTICACIï¿½N Y AUTORIZACIï¿½N
 // (Authentication siempre antes de Authorization)
 // ============================================================
 
@@ -291,7 +308,7 @@ app.MapControllerRoute(
 
 
 // ============================================================
-// EJECUTAR LA APLICACIÓN
+// EJECUTAR LA APLICACIï¿½N
 // ============================================================
 
 app.Run();

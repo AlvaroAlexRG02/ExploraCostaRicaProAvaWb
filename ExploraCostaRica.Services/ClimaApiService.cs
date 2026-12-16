@@ -2,7 +2,7 @@
 using System.Net.Http.Headers;
 using ExploraCostaRica.Models.DTOs;
 using Microsoft.Extensions.Caching.Memory;
-
+using System.Net.Http.Json;
 namespace ExploraCostaRica.Services
 {
     public class ClimaApiService : IClimaApiService

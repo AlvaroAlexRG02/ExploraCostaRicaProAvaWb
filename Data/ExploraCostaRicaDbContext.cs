@@ -36,6 +36,8 @@ public partial class ExploraCostaRicaDbContext : DbContext
 
     public virtual DbSet<VwUserFavorite> VwUserFavorites { get; set; }
 
+    public virtual DbSet<PlaceOfInterest> PlacesOfInterest { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<ApiSource>(entity =>

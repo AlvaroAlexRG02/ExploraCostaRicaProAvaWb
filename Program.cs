@@ -81,7 +81,53 @@ builder.Services.AddHttpClient<IBiodiversidadApiService, BiodiversidadApiService
             "ExploraCostaRica/1.0");
     }
 );
+// ============================================================
+// API EXTERNA: OPEN-METEO (CLIMA)
+// ============================================================
+// Sin API key. La URL y el timeout vienen de appsettings.json.
 
+string urlOpenMeteo = builder.Configuration["OpenMeteo:BaseUrl"]
+    ?? throw new InvalidOperationException(
+        "Falta OpenMeteo:BaseUrl en appsettings.json");
+
+int timeoutOpenMeteo = builder.Configuration.GetValue("OpenMeteo:TimeoutSeconds", 15);
+
+builder.Services.AddHttpClient<IClimaApiService, ClimaApiService>(
+    client =>
+    {
+        client.BaseAddress = new Uri(urlOpenMeteo);
+        client.Timeout = TimeSpan.FromSeconds(timeoutOpenMeteo);
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("ExploraCostaRica/1.0");
+    }
+);
+
+
+// ============================================================
+// API EXTERNA: OPENSTREETMAP / OVERPASS (PUNTOS DE INTERÉS)
+// ============================================================
+// Sin API key, pero OSM exige un User-Agent que identifique
+// el proyecto y cómo contactarlo.
+
+string urlOverpass = builder.Configuration["Overpass:BaseUrl"]
+    ?? throw new InvalidOperationException(
+        "Falta Overpass:BaseUrl en appsettings.json");
+
+int timeoutOverpass = builder.Configuration.GetValue("Overpass:TimeoutSeconds", 30);
+
+string contactoOsm = builder.Configuration["ApiContacto:Email"] ?? "";
+
+string userAgentOsm = string.IsNullOrWhiteSpace(contactoOsm)
+    ? "ExploraCostaRica/1.0"
+    : $"ExploraCostaRica/1.0 ({contactoOsm})";
+
+builder.Services.AddHttpClient<IPuntosInteresApiService, PuntosInteresApiService>(
+    client =>
+    {
+        client.BaseAddress = new Uri(urlOverpass);
+        client.Timeout = TimeSpan.FromSeconds(timeoutOverpass);
+        client.DefaultRequestHeaders.UserAgent.ParseAdd(userAgentOsm);
+    }
+);
 
 // ============================================================
 // CREAR LA APLICACIÓN

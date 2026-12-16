@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Text.Json;
 using ExploraCostaRica.Models.DTOs;
 using Microsoft.Extensions.Caching.Memory;
+using System.Net.Http.Json;
 
 namespace ExploraCostaRica.Services
 {

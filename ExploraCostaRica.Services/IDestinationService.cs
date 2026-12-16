@@ -1,4 +1,5 @@
 ﻿using ExploraCostaRica.Models.ViewModels;
+using ExploraCostaRica.Models.DTOs;
 
 namespace ExploraCostaRica.Services
 {
@@ -15,5 +16,8 @@ namespace ExploraCostaRica.Services
         // excludeDestinationId evita repetir el destino anterior.
         // Devuelve null si no hay destinos activos.
         Task<DestinationDetailViewModel?> GetRandomAsync(int? excludeDestinationId = null);
+        // Lo usan los endpoints /api/clima y /api/puntos-interes.
+        // Devuelve null si no existe o está inactivo.
+        Task<UbicacionDestinoDto?> GetLocationAsync(int destinationId);
     }
 }

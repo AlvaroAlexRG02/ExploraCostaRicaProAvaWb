@@ -4,6 +4,7 @@ using ExploraCostaRica.Models.Entities;
 using ExploraCostaRica.Models.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using ExploraCostaRica.Models.DTOs;
+using System.Text.Json;
 namespace ExploraCostaRica.Services
 {
     // ============================================================
@@ -22,14 +23,17 @@ namespace ExploraCostaRica.Services
 
         private readonly ExploraCostaRicaDbContext _context;
         private readonly IBiodiversidadApiService _biodiversidadService;
+        private readonly IClimaApiService _climaService;
 
-        // El DbContext llega por inyección de dependencias (Program.cs)
+        // El DbContext y los services de API llegan por inyección (Program.cs)
         public DestinationService(
-    ExploraCostaRicaDbContext context,
-    IBiodiversidadApiService biodiversidadService)
+      ExploraCostaRicaDbContext context,
+      IBiodiversidadApiService biodiversidadService,
+      IClimaApiService climaService)
         {
             _context = context;
             _biodiversidadService = biodiversidadService;
+            _climaService = climaService;
         }
 
         // ------------------------------------------------------------
@@ -149,6 +153,14 @@ namespace ExploraCostaRica.Services
             if (destination == null)
                 return null;   // No existe o está inactivo
 
+            // Las APIs externas no dependen entre sí ni de la base de datos:
+            // se lanzan juntas para que el tiempo total sea el de la más lenta.
+            // Cada método atrapa sus propios errores.
+            // Los lugares cercanos no se piden aquí: los carga la página
+            // desde /api/puntos-interes.
+            var biodiversidadTarea = ObtenerBiodiversidadAsync(destination);
+            var climaTarea = ObtenerClimaAsync(destination);
+
             // Contenido asociado desde vw_MediaCatalog
             // (la vista ya filtra MediaItems activos)
             var relatedContent = await _context.VwMediaCatalogs
@@ -158,14 +170,14 @@ namespace ExploraCostaRica.Services
                 .Take(MaxRelatedContent)
                 .ToListAsync();
 
-            // Biodiversidad desde la API externa (iNaturalist)
-            var biodiversidad = await ObtenerBiodiversidadAsync(destination);
+            await Task.WhenAll(biodiversidadTarea, climaTarea);
 
             return new DestinationDetailViewModel
             {
                 Destination = destination,
                 RelatedContent = relatedContent,
-                Biodiversidad = biodiversidad,
+                Biodiversidad = biodiversidadTarea.Result,
+                Clima = climaTarea.Result,
                 IsSurprise = isSurprise
             };
         }
@@ -194,6 +206,54 @@ namespace ExploraCostaRica.Services
             {
                 return new List<MediaItemDto>();
             }
+        }
+        // ------------------------------------------------------------
+        // Consulta Open-Meteo. Si falla, el detalle carga igual
+        // y la vista muestra "clima no disponible".
+        // ------------------------------------------------------------
+        private async Task<ClimaDestinoDto?> ObtenerClimaAsync(Destination destination)
+        {
+            if (!destination.Latitude.HasValue || !destination.Longitude.HasValue)
+                return null;
+
+            try
+            {
+                return await _climaService.ObtenerClimaAsync(
+                    (double)destination.Latitude.Value,
+                    (double)destination.Longitude.Value,
+                    destination.Name);
+            }
+            catch (HttpRequestException)
+            {
+                return null;
+            }
+            catch (TaskCanceledException)
+            {
+                return null;
+            }
+            catch (JsonException)
+            {
+                return null;
+            }
+        }
+
+        
+
+        // ------------------------------------------------------------
+        // Datos mínimos para los endpoints de API (sin llamar a nada externo).
+        // ------------------------------------------------------------
+        public Task<UbicacionDestinoDto?> GetLocationAsync(int destinationId)
+        {
+            return ActiveDestinations()
+                .Where(d => d.DestinationId == destinationId)
+                .Select(d => new UbicacionDestinoDto
+                {
+                    DestinoId = d.DestinationId,
+                    Nombre = d.Name,
+                    Latitud = (double?)d.Latitude,
+                    Longitud = (double?)d.Longitude
+                })
+                .FirstOrDefaultAsync();
         }
 
         // ------------------------------------------------------------

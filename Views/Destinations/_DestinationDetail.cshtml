@@ -1,10 +1,20 @@
 ﻿@model ExploraCostaRica.Models.ViewModels.DestinationDetailViewModel
 
 @{
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
     var d = Model.Destination;
 
-    
+    // Los decimales se escriben con punto: en es-CR saldrían con coma
+    // y romperían el mapa (mismo problema que en los services).
+    var es = System.Globalization.CultureInfo.GetCultureInfo("es-CR");
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    var lat = d.Latitude?.ToString(inv);
+    var lng = d.Longitude?.ToString(inv);
+
+    string Grados(double? valor) => valor.HasValue ? $"{Math.Round(valor.Value):0} °C" : "—";
+    string Corto(double? valor) => valor.HasValue ? $"{Math.Round(valor.Value):0}°" : "—";
     string ProvinceIcon(string? province) => province?.ToLower() switch
+
     {
         "alajuela" => "🌋",
         "puntarenas" => "🌊",
@@ -57,6 +67,116 @@
 
 <div class="dest-detail-layout">
 
+    @if (!Model.HasCoordinates)
+    {
+        <section class="dest-section">
+            <div class="dest-estado dest-estado--aviso">
+                <span>📍</span>
+                <p>Este destino aún no tiene coordenadas, por eso no se muestran clima, mapa, lugares cercanos ni biodiversidad.</p>
+            </div>
+        </section>
+    }
+
+    @if (Model.HasCoordinates)
+    {
+        <!-- ===================== CLIMA (Open-Meteo) ===================== -->
+       }
+        <section class="dest-section">
+            <div class="dest-section-header">
+                <h2>Clima en @d.Name</h2>
+                <small>
+                    Datos de
+                    <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>
+                </small>
+            </div>
+
+            @if (Model.Clima?.Actual == null)
+            {
+                <div class="dest-estado dest-estado--aviso">
+                    <span>🌐</span>
+                    <p>El clima no está disponible en este momento. Intenta de nuevo más tarde.</p>
+                </div>
+            }
+            else
+            {
+                var clima = Model.Clima!;
+                var actual = clima.Actual!;
+
+                <div class="dest-clima">
+                    <div class="dest-clima-actual">
+                        <span class="dest-clima-icono">@actual.Icono</span>
+                        <div>
+                            <div class="dest-clima-temp">@Grados(actual.TemperaturaC)</div>
+                            <div class="dest-clima-desc">@actual.Descripcion</div>
+
+                            <ul class="dest-clima-datos">
+                                @if (actual.SensacionC.HasValue)
+                                {
+                                    <li>Sensación @Grados(actual.SensacionC)</li>
+                                }
+                                @if (actual.HumedadPorcentaje.HasValue)
+                                {
+                                    <li>💧 Humedad @Math.Round(actual.HumedadPorcentaje.Value) %</li>
+                                }
+                                @if (actual.VientoKmh.HasValue)
+                                {
+                                    <li>🌬️ Viento @Math.Round(actual.VientoKmh.Value) km/h</li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="dest-clima-dias">
+                        @for (int i = 0; i < clima.Pronostico.Count; i++)
+                        {
+                            var dia = clima.Pronostico[i];
+
+                            <div class="dest-clima-dia">
+                                <strong>@(i == 0 ? "Hoy" : dia.Fecha.ToString("ddd d", es))</strong>
+                                <span class="dest-clima-dia-icono" title="@dia.Descripcion">@dia.Icono</span>
+                                <span>@Corto(dia.MaximaC) / @Corto(dia.MinimaC)</span>
+
+                                @if (dia.ProbabilidadLluviaPorcentaje.HasValue)
+                                {
+                                    <small>🌧️ @dia.ProbabilidadLluviaPorcentaje %</small>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </section>
+
+        <!-- ===================== LUGARES CERCANOS (OpenStreetMap) ===================== -->
+        <section class="dest-section" id="dest-lugares"
+                 data-url="@Url.Content("~/api/puntos-interes")"
+                 data-destino-id="@d.DestinationId"
+                 data-radio-km="10">
+
+            <div class="dest-section-header">
+                <h2>Lugares cercanos a @d.Name</h2>
+                <small>Atractivos a menos de 10 km</small>
+            </div>
+
+            <div id="dest-lugares-estado" class="dest-estado" role="status" aria-live="polite">
+                <span id="dest-lugares-spinner" class="dest-spinner" aria-hidden="true"></span>
+                <p id="dest-lugares-texto">Buscando lugares cercanos…</p>
+                <button type="button" id="dest-lugares-reintentar"
+                        class="dest-btn-secondary" hidden>
+                    Reintentar
+                </button>
+            </div>
+
+            <ul id="dest-lugares-lista" class="dest-lugares-lista"></ul>
+
+            <p class="dest-atribucion">
+                Lugares: © colaboradores de
+                <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>
+                (licencia ODbL).
+            </p>
+        </section>
+    
+
     <!-- ===================== INFORMACIÓN ===================== -->
     <section class="dest-detail-info">
         <h2>Sobre este destino</h2>
@@ -68,22 +188,31 @@
         </p>
     </section>
 
-    <!-- ===================== MAPA (MEJORA FUTURA) ===================== -->
+    <!-- ===================== MAPA (OpenStreetMap) ===================== -->
     <aside class="dest-map">
         <h2>Ubicación</h2>
 
-        <div class="dest-map-placeholder">
-            <span>🗺️</span>
-            <p>Mapa próximamente</p>
+        @if (Model.HasCoordinates)
+        {
+            <div id="dest-leaflet" class="dest-leaflet"
+                 data-lat="@lat" data-lng="@lng" data-nombre="@d.Name">
+                <noscript>Activa JavaScript para ver el mapa.</noscript>
+            </div>
 
-            @if (Model.HasCoordinates)
-            {
-                <small>Lat: @d.Latitude · Lng: @d.Longitude</small>
-            }
-        </div>
+            <a class="dest-map-link" target="_blank" rel="noopener"
+               href="https://www.openstreetmap.org/?mlat=@lat&amp;mlon=@lng#map=12/@lat/@lng">
+                Ver en OpenStreetMap ↗
+            </a>
+        }
+        else
+        {
+            <div class="dest-map-placeholder">
+                <span>🗺️</span>
+                <p>Este destino no tiene coordenadas registradas.</p>
+            </div>
+        }
     </aside>
 </div>
-
 <!-- ===================== CONTENIDO RELACIONADO ===================== -->
 <section class="dest-section">
     <div class="dest-section-header">
@@ -183,4 +312,11 @@
             }
         </div>
     </section>
+
+        
+    @if (Model.HasCoordinates)
+    {
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+        <script src="~/js/destino-lugares.js" asp-append-version="true"></script>
+    }
 }

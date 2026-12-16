@@ -23,5 +23,8 @@ namespace ExploraCostaRica.Models.ViewModels
         public bool HasCoordinates =>
             Destination.Latitude.HasValue &&
             Destination.Longitude.HasValue;
+        // Clima actual y pronóstico (Open-Meteo).
+        // null = la API no respondió o el destino no tiene coordenadas.
+        public ClimaDestinoDto? Clima { get; set; }
     }
 }

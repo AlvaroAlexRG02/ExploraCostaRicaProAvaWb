@@ -1,0 +1,37 @@
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#e8f5ee","primaryBorderColor":"#0f7a55","primaryTextColor":"#0b3d2e","lineColor":"#0f7a55","clusterBkg":"#f7faf8","clusterBorder":"#9cc9b4","fontFamily":"Arial"}}}%%
+flowchart TB
+    U["👤 Usuario<br/>(navegador)"]
+
+    subgraph WEB["ExploraCostaRica (Web MVC)"]
+        direction TB
+        V["Views + Layout<br/>site.css · layout.css"]
+        C["Controllers<br/>Home · Explorar · Destinos · Favoritos<br/>Descargas · Dashboard · Account"]
+    end
+
+    subgraph API["ExploraCostaRica.API (Swagger)"]
+        AC["Controllers REST<br/>/api/fotografias · /api/noticias · /api/videos<br/>/api/gbif · /api/libros · /api/papers ..."]
+    end
+
+    subgraph SRV["ExploraCostaRica.Services"]
+        direction TB
+        S1["Servicios internos<br/>HomeService · ExplorarService · DestinationService<br/>FavoritosService · DescargasService · AuthService"]
+        S2["Servicios de APIs externas<br/>HttpClient tipado + IMemoryCache + timeout 20 s"]
+    end
+
+    M["ExploraCostaRica.Models<br/>Entities · DTOs · MediaItemDto · ViewModels"]
+    D["ExploraCostaRica.Data<br/>ExploraCostaRicaDbContext (EF Core)"]
+    DB[("SQL Server<br/>ExploraCostaRicaDB")]
+
+    subgraph EXT["APIs externas"]
+        E1["Unsplash · GNews · iNaturalist<br/>YouTube · Open Library · Crossref<br/>Wikimedia Commons · GBIF"]
+    end
+
+    U --> V --> C
+    C --> S1
+    C --> S2
+    AC --> S2
+    AC --> S1
+    S1 --> D --> DB
+    S2 -->|"HTTPS + JSON"| E1
+    S2 -.->|"convierte a MediaItemDto"| M
+    S1 -.-> M

@@ -1,0 +1,103 @@
+﻿@using System.Text.Json
+@model ExploraCostaRica.Models.ViewModels.MapaFavoritosViewModel
+
+@{
+    ViewData["Title"] = "Sorpréndeme X2";
+
+    // JSON seguro para HTML: System.Text.Json escapa <, > y &.
+    string datos = JsonSerializer.Serialize(
+        Model.Destinos.Select(d => new
+        {
+            id = d.DestinationId,
+            nombre = d.Nombre,
+            provincia = d.Provincia,
+            lat = d.Latitud,
+            lng = d.Longitud,
+            imagen = d.ImageUrl,
+            favoritos = d.Favoritos.Select(f => new
+            {
+                titulo = f.Titulo,
+                tipo = f.Tipo,
+                url = f.Url
+            })
+        }),
+        new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
+}
+
+<link rel="stylesheet" href="~/lib/leaflet/leaflet.css" />
+<link rel="stylesheet" href="~/css/mapa-favoritos.css" asp-append-version="true" />
+
+<div class="mapfav-page">
+
+    <section class="mapfav-hero">
+        <h1>🎲 Sorpréndeme X2</h1>
+        <p>Tus favoritos en el mapa de Costa Rica</p>
+    </section>
+
+    @if (Model.Destinos.Count == 0)
+    {
+        <div class="mapfav-empty">
+            <div class="mapfav-empty-icon">🗺️</div>
+            <h2>Tu mapa está vacío</h2>
+
+            @if (Model.TotalFavoritos == 0)
+            {
+                <p>Todavía no tienes favoritos. Guarda contenido de un destino y aparecerá aquí.</p>
+            }
+            else
+            {
+                <p>
+                    Tienes @Model.TotalFavoritos
+                    @(Model.TotalFavoritos == 1 ? "favorito" : "favoritos"),
+                    pero ninguno está ligado a un destino con ubicación.
+                </p>
+            }
+
+            <a asp-controller="Destinations" asp-action="Index" class="mapfav-btn">
+                Explorar destinos
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="mapfav-bar">
+            <span>
+                📍 @Model.Destinos.Count
+                @(Model.Destinos.Count == 1 ? "destino" : "destinos") ·
+                ♥ @(Model.TotalFavoritos - Model.SinUbicacion)
+                @((Model.TotalFavoritos - Model.SinUbicacion) == 1 ? "favorito" : "favoritos") en el mapa
+            </span>
+
+            <div class="mapfav-bar-actions">
+                <button type="button" id="mapfavSurprise" class="mapfav-btn">
+                    🎲 Sorpréndeme X2
+                </button>
+                <a asp-controller="Favoritos" asp-action="Index" class="mapfav-btn mapfav-btn-light">
+                    ← Mis favoritos
+                </a>
+            </div>
+        </div>
+
+        <div id="mapfavMap" class="mapfav-map" aria-label="Mapa de favoritos"></div>
+
+        @if (Model.SinUbicacion > 0)
+        {
+            <p class="mapfav-note">
+                @Model.SinUbicacion
+                @(Model.SinUbicacion == 1 ? "favorito no aparece" : "favoritos no aparecen")
+                en el mapa porque no están ligados a un destino con ubicación.
+            </p>
+        }
+
+        <script id="mapfavData" type="application/json">@Html.Raw(datos)</script>
+    }
+
+</div>
+
+@section Scripts {
+    @if (Model.Destinos.Count > 0)
+    {
+        <script src="~/lib/leaflet/leaflet.js"></script>
+        <script src="~/js/mapa-favoritos.js" asp-append-version="true"></script>
+    }
+}

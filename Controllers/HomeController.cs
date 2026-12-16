@@ -1,71 +1,41 @@
 using System.Diagnostics;
-using ExploraCostaRica.Data;
 using ExploraCostaRica.Models;
-using ExploraCostaRica.Models.Entities;
+using ExploraCostaRica.Services;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 
 namespace ExploraCostaRica.Controllers
 {
+    // ============================================================
+    // CONTROLLER DE LA PÁGINA DE INICIO
+    // ------------------------------------------------------------
+    // Ya no usa el DbContext: le pide los datos a IHomeService.
+    // Flujo: Controller → Service → Data (igual que el resto).
+    // ============================================================
     public class HomeController : Controller
     {
-        // Logger creado por ASP.NET Core
-        private readonly ILogger<HomeController> _logger;
+        private readonly IHomeService _homeService;
 
-        // Contexto de nuestra base ExploraCostaRicaDB
-        private readonly ExploraCostaRicaDbContext _context;
-
-
-        // ====================================================
-        // CONSTRUCTOR
-        // ====================================================
-        // ASP.NET Core nos entrega autom�ticamente:
-        // - Logger
-        // - DbContext
-        //
-        // gracias a lo que registramos en Program.cs.
-        // ====================================================
-
-        public HomeController(
-            ILogger<HomeController> logger,
-            ExploraCostaRicaDbContext context)
+        // El servicio llega por inyección de dependencias (Program.cs)
+        public HomeController(IHomeService homeService)
         {
-            _logger = logger;
-            _context = context;
+            _homeService = homeService;
         }
 
 
         // ====================================================
-        // P�GINA PRINCIPAL
+        // PÁGINA PRINCIPAL
         // ====================================================
-        // Lee la vista vw_MediaCatalog directamente desde
-        // SQL Server.
-        //
-        // Ya NO tenemos:
-        //
-        // new MediaItem
-        // Volc�n Arenal
-        // Monteverde
-        // Guanacaste
-        //
-        // escritos manualmente dentro del controlador.
-        // ====================================================
-
         public async Task<IActionResult> Index()
         {
-            var mediaItems = await _context
-                .VwMediaCatalogs
-                .AsNoTracking()
-                .ToListAsync();
+            var contenido = await _homeService.ObtenerContenidoDestacadoAsync();
 
-            return View(mediaItems);
+            return View(contenido);
         }
 
 
         // ====================================================
         // PRIVACY
         // ====================================================
-
         public IActionResult Privacy()
         {
             return View();
@@ -73,23 +43,33 @@ namespace ExploraCostaRica.Controllers
 
 
         // ====================================================
-        // ERROR
+        // ERROR GENERAL (excepciones no controladas)
         // ====================================================
-
         [ResponseCache(
             Duration = 0,
             Location = ResponseCacheLocation.None,
             NoStore = true)]
         public IActionResult Error()
         {
-            return View(
-                new ErrorViewModel
-                {
-                    RequestId =
-                        Activity.Current?.Id ??
-                        HttpContext.TraceIdentifier
-                }
-            );
+            return View(new ErrorViewModel
+            {
+                RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier
+            });
+        }
+
+
+        // ====================================================
+        // PÁGINAS DE ESTADO (404, 403, etc.)
+        // ====================================================
+        // Program.cs manda aquí cualquier respuesta de error sin
+        // contenido (por ejemplo una dirección que no existe).
+        // ====================================================
+        [Route("Home/Estado/{codigo:int}")]
+        public IActionResult Estado(int codigo)
+        {
+            Response.StatusCode = codigo;
+
+            return View("Estado", codigo);
         }
     }
 }

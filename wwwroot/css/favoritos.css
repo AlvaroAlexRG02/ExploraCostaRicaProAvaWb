@@ -60,7 +60,12 @@
 .fav-card:hover { transform: translateY(-4px); box-shadow: 0 12px 25px rgba(0,0,0,.12); }
 .fav-card.removing { opacity: 0; transform: scale(.95); }
 
-.fav-image-wrap { position: relative; }
+.fav-image-wrap {
+    position: relative;
+    /* Si la foto no carga (onerror la quita), queda este fondo */
+    min-height: 170px;
+    background: linear-gradient(135deg, #dff4e8, #b8dfc8);
+}
 .fav-image { width: 100%; height: 170px; object-fit: cover; display: block; }
 .fav-placeholder {
     height: 170px;

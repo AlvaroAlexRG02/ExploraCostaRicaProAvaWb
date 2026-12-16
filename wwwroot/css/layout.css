@@ -1,0 +1,405 @@
+/* ====================================================================
+   MENÚ SUPERIOR Y PIE DE PÁGINA (Views/Shared/_Layout.cshtml)
+   --------------------------------------------------------------------
+   Antes estos estilos estaban dentro de un <style> en el Layout.
+   Ahora viven aquí para que el Layout quede limpio y el navegador
+   pueda guardar el archivo en caché.
+   ==================================================================== */
+
+
+/* ====================================================================
+   BARRA DE NAVEGACIÓN
+   ==================================================================== */
+.main-header {
+    position: sticky;
+    top: 0;
+    z-index: 1050;
+    padding: 10px 18px 0;
+    background: linear-gradient(180deg, var(--ecr-fondo) 70%, rgba(247, 250, 248, 0));
+}
+
+.main-navbar {
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 8px 16px;
+    background: rgba(255, 255, 255, .97);
+    border: 1px solid rgba(15, 85, 60, .08);
+    border-radius: 26px;
+    box-shadow: 0 7px 25px rgba(14, 57, 43, .10);
+    backdrop-filter: blur(10px);
+}
+
+
+/* ---------- Logo ---------- */
+.explora-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ecr-verde-osc) !important;
+    font-size: 1.25rem;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.brand-cr {
+    color: var(--ecr-verde);
+}
+
+.brand-icon {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #08795b, #31a678);
+    color: #fff;
+    font-size: 1.1rem;
+    box-shadow: 0 5px 13px rgba(8, 121, 91, .22);
+}
+
+
+/* ---------- Opciones del menú ---------- */
+.main-navbar .navbar-nav {
+    align-items: center;
+    gap: 2px;
+}
+
+.main-navbar .nav-link {
+    position: relative;
+    color: #24372f !important;
+    font-size: .9rem;
+    font-weight: 700;
+    padding: 8px 12px !important;
+    border-radius: 999px;
+    transition: color .2s ease, background .2s ease;
+    white-space: nowrap;
+}
+
+    .main-navbar .nav-link:hover {
+        background: var(--ecr-verde-claro);
+        color: var(--ecr-verde) !important;
+    }
+
+    /* Opción de la pantalla actual */
+    .main-navbar .nav-link.active {
+        background: var(--ecr-verde-claro);
+        color: var(--ecr-verde) !important;
+    }
+
+        .main-navbar .nav-link.active::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            bottom: 3px;
+            width: 18px;
+            height: 3px;
+            border-radius: 10px;
+            background: var(--ecr-verde);
+            transform: translateX(-50%);
+        }
+
+/* Sorpréndeme resalta un poco más */
+.main-navbar .nav-sorpresa {
+    color: #b45309 !important;
+}
+
+    .main-navbar .nav-sorpresa:hover,
+    .main-navbar .nav-sorpresa.active {
+        background: #fff4e5;
+        color: #92400e !important;
+    }
+
+        .main-navbar .nav-sorpresa.active::after {
+            background: #b45309;
+        }
+
+
+/* ---------- Zona derecha ---------- */
+.nav-derecha {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Buscador global */
+.nav-buscador {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin: 0;
+}
+
+.nav-buscador-icono {
+    position: absolute;
+    left: 11px;
+    font-size: .85rem;
+    pointer-events: none;
+    opacity: .7;
+}
+
+.nav-buscador input {
+    width: 150px;
+    padding: 7px 12px 7px 32px;
+    border: 1px solid #dbe7e1;
+    border-radius: 999px;
+    background: #f4f9f6;
+    font-size: .88rem;
+    color: var(--ecr-texto);
+    transition: width .25s ease, background .2s ease, border-color .2s ease;
+}
+
+    .nav-buscador input:focus {
+        width: 210px;
+        outline: none;
+        background: #fff;
+        border-color: var(--ecr-verde);
+        box-shadow: 0 0 0 .18rem rgba(15, 122, 85, .14);
+    }
+
+/* Corazón de favoritos */
+.nav-icono {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 50%;
+    color: #1f382e;
+    font-size: 1.15rem;
+    text-decoration: none;
+    transition: background .2s ease, color .2s ease;
+}
+
+    .nav-icono:hover {
+        background: var(--ecr-verde-claro);
+        color: var(--ecr-verde);
+    }
+
+
+/* ---------- Botón Iniciar sesión ---------- */
+.login-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 18px !important;
+    background: var(--ecr-verde);
+    color: #fff !important;
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: .88rem;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 5px 14px rgba(8, 121, 91, .20);
+    transition: background .2s ease, transform .2s ease;
+}
+
+    .login-button:hover {
+        background: var(--ecr-verde-hover);
+        color: #fff !important;
+        transform: translateY(-1px);
+    }
+
+
+/* ---------- Cerrar sesión en una sola línea ---------- */
+.nav-derecha .logout-button {
+    white-space: nowrap;
+}
+
+/* ---------- Botón responsive ---------- */
+.navbar-toggler {
+    border: none !important;
+    box-shadow: none !important;
+}
+
+
+/* ====================================================================
+   CONTENIDO
+   ==================================================================== */
+.main-content {
+    min-height: calc(100vh - 260px);
+}
+
+
+/* ====================================================================
+   PIE DE PÁGINA
+   ==================================================================== */
+.main-footer {
+    margin-top: 60px;
+    padding: 40px 0 22px;
+    background: var(--ecr-verde-osc);
+    color: rgba(255, 255, 255, .78);
+    font-size: .92rem;
+}
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1.4fr;
+    gap: 30px;
+    padding-bottom: 26px;
+    border-bottom: 1px solid rgba(255, 255, 255, .12);
+}
+
+.main-footer .explora-brand {
+    color: #fff !important;
+    margin-bottom: 12px;
+}
+
+.main-footer .brand-cr {
+    color: #6ee7b7;
+}
+
+.footer-marca p {
+    max-width: 320px;
+    margin: 0;
+}
+
+.footer-titulo {
+    margin-bottom: 12px;
+    color: #fff;
+    font-size: .8rem;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.footer-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+}
+
+.main-footer a {
+    color: rgba(255, 255, 255, .85);
+    text-decoration: none;
+}
+
+    .main-footer a:hover {
+        color: #fff;
+        text-decoration: underline;
+    }
+
+.footer-fuentes {
+    margin-bottom: 6px;
+    color: #fff;
+    line-height: 1.6;
+}
+
+.footer-nota {
+    margin: 0;
+    font-size: .82rem;
+    color: rgba(255, 255, 255, .6);
+}
+
+.footer-base {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 18px;
+    font-size: .82rem;
+    color: rgba(255, 255, 255, .6);
+}
+
+    .footer-base strong {
+        color: #fff;
+    }
+
+
+/* ====================================================================
+   RESPONSIVE
+   ==================================================================== */
+
+/* Pantallas medianas (laptop): el menú se hace un poco más compacto */
+@media (max-width: 1440px) and (min-width: 1200px) {
+    .main-navbar .nav-link {
+        padding: 8px 9px !important;
+        font-size: .86rem;
+    }
+
+    .nav-buscador input {
+        width: 120px;
+    }
+
+        .nav-buscador input:focus {
+            width: 170px;
+        }
+
+    .explora-brand {
+        font-size: 1.12rem;
+    }
+
+    .user-chip span {
+        display: none;
+    }
+}
+
+/* Celular, tablet y laptop pequeña: menú desplegable (botón ☰) */
+@media (max-width: 1199px) {
+    .main-header {
+        padding: 8px 8px 0;
+    }
+
+    .main-navbar {
+        border-radius: 18px;
+        padding: 8px 12px;
+    }
+
+    .navbar-collapse {
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid #edf1ef;
+    }
+
+    .main-navbar .navbar-nav {
+        align-items: stretch;
+    }
+
+    .main-navbar .nav-link {
+        margin-bottom: 3px;
+        padding: 10px 14px !important;
+    }
+
+        .main-navbar .nav-link.active::after {
+            display: none;
+        }
+
+    .nav-derecha {
+        flex-wrap: wrap;
+        margin-top: 10px;
+        padding-bottom: 6px;
+    }
+
+    .nav-buscador {
+        flex: 1 1 100%;
+    }
+
+        .nav-buscador input,
+        .nav-buscador input:focus {
+            width: 100%;
+        }
+
+    .footer-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .footer-marca {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 576px) {
+    .footer-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .footer-base {
+        flex-direction: column;
+    }
+}
